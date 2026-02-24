@@ -97,12 +97,11 @@ function print(folderName, folderFlag, gitFlag, file) {
         console.log(
           `- Il manque ${missing.slice(0, -1).join(", ")} et ${missing.at(-1)}`,
         );
+        // console.log(missing);
+      } else if (missing === []) {
+        console.log("Il n'y à pas de fichier demandée");
       }
     }
-    // Ligne commentée pour debug éventuel
-    // if (!folderFlag && !file.flag) {
-    //   ("feur");
-    // }
   }
 }
 
