@@ -20,6 +20,9 @@ function checkFolder(json) {
     "ADA",
     "Projet",
   );
+  let totalProjet = 0;
+  let finishProjet = 0;
+  let finishProjetRatio = 0;
 
   // Parcourt tous les projets listés dans le JSON
   for (let folder of json.projects) {
@@ -31,16 +34,21 @@ function checkFolder(json) {
     let filesResult = { flag: true, missing: [] }; // Objet pour stocker les fichiers manquants
     let fileResult = "";
 
+    totalProjet += 1;
+
     // Vérifie si le dossier du projet existe
     if (!existsSync(folderPath)) {
       folderFlag = false; // Dossier absent
       gitFlag = false; // Le git est forcément absent si le dossier est absent
       filesResult.flag = false; // Les fichiers requis ne peuvent pas être présents
 
+      //   Doublon de la fonction print dans le cas ou le dossier n'éxiste pas
       if (folder.required.length === 1) {
         fileResult = `- Il manque ${folder.required[0]}`;
-      } else {
+      } else if (folder.required.length > 1) {
         fileResult = `- Il manque ${folder.required.slice(0, -1).join(", ")} et ${folder.required.at(-1)}`;
+      } else {
+        fileResult = "- Aucun ficher requis";
       }
     } else {
       // Vérifie si le dossier contient un dépôt git
@@ -49,12 +57,25 @@ function checkFolder(json) {
       }
       // Vérifie la présence des fichiers requis
       filesResult = checkFile(folderPath, folder);
+
+      if (gitFlag && filesResult.flag) {
+        totalProjet += 1;
+        finishProjet += 1;
+      } else {
+        totalProjet += 1;
+      }
     }
 
     // Affiche le résultat pour ce projet
     print(folder.name, folderFlag, gitFlag, filesResult);
     if (fileResult) console.log(fileResult);
     console.log("");
+  }
+  finishProjetRatio = Math.round((finishProjet / totalProjet) * 100);
+  if (finishProjetRatio !== 100) {
+    console.log(`❌ ${finishProjetRatio}% des projet son fini`);
+  } else {
+    console.log("Tout les projet sont fini");
   }
 }
 
@@ -89,16 +110,15 @@ function print(folderName, folderFlag, gitFlag, file) {
 
     // Vérifie et affiche les fichiers manquants
     if (!file.flag) {
-      const missing = file.missing || []; // S'assure que missing n'est pas undefined
+      const missing = file.missing || "[]"; // S'assure que missing n'est pas undefined
       if (missing.length === 1) {
         console.log(`- Il manque ${missing[0]}`);
       } else if (missing.length > 1) {
         // Affiche tous les fichiers manquants séparés par des virgules et le dernier avec "et"
         console.log(
-          `- Il manque ${missing.slice(0, -1).join(", ")} et ${missing.at(-1)}`,
+          `- Il manque ${missing.slice(0, -1).join(", ")} et ${missing.at(-1)} `,
         );
-        // console.log(missing);
-      } else if (missing === []) {
+      } else if (missing === 0) {
         console.log("Il n'y à pas de fichier demandée");
       }
     }
